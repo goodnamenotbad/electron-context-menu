@@ -3,28 +3,9 @@ import electron from 'electron';
 import cliTruncate from 'cli-truncate';
 import {download} from 'electron-dl';
 import isDev from 'electron-is-dev';
+import {decorateMenuItem, removeUnusedMenuItems} from './utilities.js';
 
 const webContents = win => win.webContents ?? (win.id && win);
-
-const decorateMenuItem = menuItem => (options = {}) => {
-	if (options.transform && !options.click) {
-		menuItem.transform = options.transform;
-	}
-
-	return menuItem;
-};
-
-const removeUnusedMenuItems = menuTemplate => {
-	let notDeletedPreviousElement;
-
-	return menuTemplate
-		.filter(menuItem => menuItem !== undefined && menuItem !== false && menuItem.visible !== false && menuItem.visible !== '')
-		.filter((menuItem, index, array) => {
-			const toDelete = menuItem.type === 'separator' && (!notDeletedPreviousElement || index === array.length - 1 || array[index + 1].type === 'separator');
-			notDeletedPreviousElement = toDelete ? notDeletedPreviousElement : menuItem;
-			return !toDelete;
-		});
-};
 
 const create = (win, options) => {
 	const handleContextMenu = (event, properties) => {
